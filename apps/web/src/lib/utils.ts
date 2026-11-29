@@ -1,1 +1,5 @@
-// TODO: Implement during the relevant development phase.
+import { clsx } from "clsx";
+
+export function cn(...inputs: (string | undefined | null | boolean)[]) {
+  return clsx(inputs);
+}

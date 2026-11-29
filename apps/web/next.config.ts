@@ -1,1 +1,7 @@
-// TODO: Implement during the relevant development phase.
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
