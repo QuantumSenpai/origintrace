@@ -1,0 +1,189 @@
+.section { margin-bottom: clamp(68px, 8vw, 120px); }
+.section > h2 { margin-bottom: clamp(18px, 2.4vw, 35px); }
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 7vw, 100px);
+  padding-block: clamp(22px, 3vw, 42px);
+  border-top: 1px solid var(--color-divider);
+}
+.row:last-child { border-bottom: 1px solid var(--color-divider); }
+.copy h3 { font-size: clamp(29px, 3.6vw, 52px); font-weight: 400; line-height: 1.08; letter-spacing: -.025em; }
+.copy p { margin-top: 12px; color: theme('colors.secondary'); max-width: 44ch; line-height: 1.5; }
+.copy a { margin-top: 10px; }
+
+.preview {
+  --preview-progress: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-divider);
+  border-radius: 9px;
+  background: var(--color-surface);
+}
+.preview[data-active='true'], .preview:has(:focus-visible), :global(html[data-motion='still']) .preview { --preview-progress: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .preview:hover { --preview-progress: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview { --preview-progress: 1; }
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: clamp(10px, 1.45vw, 18px);
+  gap: 12px;
+  border-top: 1px solid var(--color-divider);
+  color: theme('colors.secondary');
+  font: 11px/1.4 var(--font-jetbrains-mono), monospace;
+}
+
+.caption button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 3px;
+  color: theme('colors.primary');
+  transition: color var(--time-feedback) ease, transform var(--time-press) var(--ease-out);
+  text-align: start;
+}
+.caption button svg { color: var(--color-link); flex: none; }
+.caption button:is(:hover, :focus-visible, [aria-pressed='true']) { color: var(--color-link); }
+.caption button:focus-visible { outline-offset: -2px; border-radius: 4px; }
+.caption button:active { transform: translateY(2px); }
+.caption > span { text-align: end; }
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.media img, .thumbnailFrame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.cropMat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.cropMat::before, .cropMat::after {
+  content: '';
+  width: 21.875%;
+  background: #07080cbb;
+  opacity: calc(.06 + .94 * var(--preview-progress));
+  transform: scaleX(calc(.035 + .965 * var(--preview-progress)));
+  transition: transform 230ms var(--ease-out), opacity 175ms ease;
+}
+.cropMat::before { transform-origin: left; }
+.cropMat::after { transform-origin: right; }
+
+.cropBoundary {
+  position: absolute;
+  inset: 2px 0;
+  pointer-events: none;
+}
+.cropBoundary i {
+  position: absolute;
+  inset: 0;
+  color: #f1efe8;
+  opacity: calc(.38 + .62 * var(--preview-progress));
+  transition: transform 230ms var(--ease-out), opacity 175ms ease;
+}
+.cropBoundary i:first-child { transform: translateX(calc(1% + 20.875% * var(--preview-progress))); }
+.cropBoundary i:last-child { transform: translateX(calc(-1% - 20.875% * var(--preview-progress))); }
+
+.cropBoundary i::before, .cropBoundary i::after, .thumbnailGuides i {
+  width: 16px;
+  height: 14px;
+  position: absolute;
+}
+.cropBoundary i::before, .cropBoundary i::after { content: ''; }
+.cropBoundary i:first-child::before, .thumbnailGuides i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.cropBoundary i:last-child::before, .thumbnailGuides i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.cropBoundary i:first-child::after, .thumbnailGuides i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.cropBoundary i:last-child::after, .thumbnailGuides i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+.thumbnail {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  aspect-ratio: 1.56;
+  background: radial-gradient(ellipse at 48% 45%, #282646 0%, transparent 73%), var(--color-surface);
+}
+
+.thumbnailFrame {
+  position: relative;
+  width: 82%;
+  aspect-ratio: 16 / 9;
+  align-self: center;
+  justify-self: center;
+  outline: 1px solid #8589bd80;
+  outline-offset: 5px;
+  overflow: hidden;
+}
+.thumbnailFrame img {
+  transform: scale(calc(1 + .22 * var(--preview-progress)));
+  transition: transform 240ms var(--ease-out);
+}
+
+.thumbnailGuides {
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  opacity: calc(.18 + .62 * var(--preview-progress));
+  transform: scale(calc(1 - .028 * var(--preview-progress)));
+  transition: transform 240ms var(--ease-out), opacity 210ms ease;
+}
+.thumbnailGuides i { border-color: var(--color-link); }
+
+.code {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  aspect-ratio: 1.64;
+  background: linear-gradient(145deg, #171926, var(--color-surface) 72%);
+}
+.code > .caption { border-top: 0; border-bottom: 1px solid var(--color-divider); }
+
+.codeScroll {
+  align-self: center;
+  overflow-x: auto;
+  margin-block: 14px;
+  color: theme('colors.secondary');
+  font-size: clamp(10px, 1vw, 14px);
+  line-height: 2.55;
+  user-select: text;
+}
+.codeScroll:focus-visible { outline-offset: -2px; }
+.codeScroll code { display: block; min-width: max-content; }
+.codeScroll code > span {
+  display: block;
+  padding-inline: clamp(8px, 1.7vw, 22px);
+  border-inline-start: 2px solid transparent;
+}
+.codeScroll code > span > span { display: inline-block; width: 2ch; }
+
+.codeScroll .removed, .codeScroll .added { transition: background-color 180ms ease, border-color 180ms ease; }
+.codeScroll .removed {
+  color: #e0aaa9;
+  background-color: rgb(179 89 91 / calc(.08 + .12 * var(--preview-progress)));
+}
+.codeScroll .added {
+  color: var(--color-link);
+  background-color: rgb(74 104 255 / calc(.09 + .19 * var(--preview-progress)));
+  border-inline-start-color: rgb(130 149 255 / calc(.26 + .74 * var(--preview-progress)));
+}
+
+@media (max-width: 740px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .copy p { margin-top: 8px; }
+  .copy a { margin-top: 4px; }
+  .thumbnail { aspect-ratio: 1.42; }
+  .codeScroll { font-size: clamp(10px, 2.65vw, 13px); }
+}

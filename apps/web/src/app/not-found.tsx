@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-screen place-items-center bg-page px-6">
+    <main id="main" tabIndex={-1} className="grid min-h-screen place-items-center bg-page px-6">
       <div className="text-center">
         <p className="font-meta uppercase text-accent">404</p>
         <h1 className="mt-4 text-3xl">This page does not exist</h1>

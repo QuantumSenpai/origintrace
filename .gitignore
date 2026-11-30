@@ -5,6 +5,7 @@ build/
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -12,6 +13,8 @@ __pycache__/
 .env.*
 !.env.example
 *.log
+*.tsbuildinfo
+.vercel/
 .DS_Store
 coverage/
 htmlcov/

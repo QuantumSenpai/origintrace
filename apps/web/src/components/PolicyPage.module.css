@@ -1,0 +1,59 @@
+.policy {
+  display: grid;
+  gap: 25px;
+  margin-block: clamp(56px, 8vw, 112px) clamp(72px, 10vw, 145px);
+}
+
+.header h1 {
+  max-width: 14ch;
+  font-size: clamp(42px, 5vw, 74px);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.header p {
+  margin-top: 18px;
+  color: theme('colors.accent');
+  font-size: 14px;
+}
+
+.body {
+  max-width: 67ch;
+}
+
+.body section,
+.related {
+  padding-block: 21px;
+  border-top: 1px solid theme('colors.line');
+}
+
+.body h2 {
+  margin-bottom: 7px;
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+.body p {
+  color: theme('colors.secondary');
+  line-height: 1.65;
+}
+
+.body p + p {
+  margin-top: 8px;
+}
+
+.body a {
+  color: theme('colors.primary');
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.body a:hover {
+  color: theme('colors.accent');
+}
+
+@media (min-width: 850px) {
+  .policy {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: clamp(40px, 8vw, 112px);
+  }
+}

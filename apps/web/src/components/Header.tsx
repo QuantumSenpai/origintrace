@@ -1,187 +1,113 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Fingerprint, Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { durations, easing } from "@/lib/motion";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import Brand from "./Brand";
 
-const NAV_ITEMS = [
-  { href: "#walkthrough", label: "How it works" },
-  { href: "#compare", label: "Compare" },
-  { href: "#evidence", label: "Evidence" },
-];
-
-const CTA_HREF = "#compare";
-
-function focusSection(href: string) {
-  const target = document.getElementById(href.slice(1));
-  if (target) target.focus({ preventScroll: true });
-}
+const destinations = [
+  ["Home", "/"],
+  ["How it works", "/#walkthrough"],
+  ["Tools", "/#tools"],
+  ["Workspace", "/workspace"],
+  ["FAQ", "/#faq"],
+] as const;
 
 export default function Header() {
+  const pathname = usePathname();
+  const panel = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (panel.current?.open) {
+      panel.current.close();
+      setOpen(false);
+    }
+  }, [pathname]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const panel = panelRef.current;
-    const trigger = triggerRef.current;
-    if (!panel || !trigger) return undefined;
+  function showMenu() {
+    const dialog = panel.current;
+    if (!dialog || dialog.open) return;
+    dialog.inert = false;
+    dialog.showModal();
+    setOpen(true);
+  }
 
-    panel.querySelector<HTMLAnchorElement>("a")?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setOpen(false);
-        trigger.focus();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusables = Array.from(panel.querySelectorAll<HTMLElement>("a, button"));
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!panel.contains(target) && !trigger.contains(target)) {
-        setOpen(false);
-        trigger.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
-
-  const handleNavClick = (href: string) => {
+  function dismissMenu() {
+    panel.current?.close();
     setOpen(false);
-    focusSection(href);
-  };
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  function selectLink(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    dismissMenu();
+  }
+
+  function containFocus(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab") return;
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
-        scrolled ? "border-line bg-page/92 backdrop-blur-md" : "border-transparent bg-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-shell items-center justify-between px-6">
-        <a
-          href="#hero"
-          className="group inline-flex items-center gap-2 py-2 text-[17px] font-medium tracking-tight text-primary"
-          onClick={() => focusSection("#hero")}
-        >
-          <Fingerprint size={18} className="text-accent" aria-hidden="true" />
-          OriginTrace
-        </a>
-
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Site">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="py-2 text-sm text-secondary transition-colors hover:text-primary"
-              onClick={() => focusSection(item.href)}
-            >
-              {item.label}
-            </a>
-          ))}
-          <a
-            href={CTA_HREF}
-            className="group ml-3 inline-flex items-center gap-2 rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-page transition-colors hover:bg-accent/85 active:bg-accent/75"
-            onClick={() => focusSection(CTA_HREF)}
-          >
-            Compare images
-            <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-          </a>
-        </nav>
-
-        <button
-          ref={triggerRef}
-          type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-primary transition-colors hover:bg-inset active:bg-inset/70 md:hidden"
-          aria-expanded={open}
-          aria-controls="site-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={open ? "close" : "open"}
-              initial={{ opacity: 0, rotate: -45 }}
-              animate={{ opacity: 1, rotate: 0 }}
-              exit={{ opacity: 0, rotate: 45 }}
-              transition={{ duration: durations.fast, ease: easing.standard }}
-              className="flex"
-            >
-              {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-            </motion.span>
-          </AnimatePresence>
+    <header className="site-header site-shell">
+      <Brand />
+      <nav className="header-actions" aria-label="Site">
+        <Link href="/workspace" className="header-workspace">
+          Workspace <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+        <button type="button" className="menu-button" onClick={showMenu} ref={trigger}
+          aria-haspopup="dialog" aria-expanded={open} aria-controls="site-menu">
+          Menu <Menu size={17} aria-hidden="true" />
         </button>
-      </div>
+      </nav>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="site-menu"
-            ref={panelRef}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: durations.panel, ease: easing.standard }}
-            className="border-t border-line bg-page/95 backdrop-blur-md md:hidden"
-          >
-            <nav aria-label="Site menu">
-              <ul className="mx-auto flex max-w-shell flex-col px-6 py-4">
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      className="flex min-h-11 items-center text-[15px] text-secondary transition-colors hover:text-primary"
-                      onClick={() => handleNavClick(item.href)}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-                <li className="mt-3">
-                  <a
-                    href={CTA_HREF}
-                    className="group flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-page transition-colors hover:bg-accent/85 active:bg-accent/75"
-                    onClick={() => handleNavClick(CTA_HREF)}
-                  >
-                    Compare images
-                    <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </a>
-                </li>
-              </ul>
+      <dialog className="site-menu" id="site-menu" ref={panel} aria-label="Site menu"
+        inert={!open}
+        onKeyDown={containFocus}
+        onCancel={(event) => { event.preventDefault(); dismissMenu(); }}>
+        <div className="site-menu-inner site-shell">
+          <div className="menu-top">
+            <Brand onClick={selectLink} />
+            <button type="button" className="menu-button" onClick={dismissMenu} autoFocus>
+              Close <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="menu-content">
+            <nav aria-label="Primary destinations" className="menu-primary">
+              {destinations.map(([label, href]) => (
+                <Link key={href} href={href} onClick={selectLink} aria-current={pathname === href ? "page" : undefined}>
+                  <span className="menu-link-mask"><span>{label}</span></span>
+                  <ArrowUpRight size={23} aria-hidden="true" />
+                </Link>
+              ))}
             </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className="menu-secondary">
+              <nav aria-label="Account">
+                <h2>Account</h2>
+                <Link href="/login" onClick={selectLink}>Sign in</Link>
+                <Link href="/signup" onClick={selectLink}>Create account</Link>
+              </nav>
+              <nav aria-label="Legal">
+                <h2>Legal</h2>
+                <Link href="/terms" onClick={selectLink}>Terms &amp; Conditions</Link>
+                <Link href="/privacy" onClick={selectLink}>Privacy Policy</Link>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 }

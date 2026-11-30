@@ -1,43 +1,40 @@
-const NAV_ITEMS = [
-  { href: "#hero", label: "Top" },
-  { href: "#walkthrough", label: "How it works" },
-  { href: "#compare", label: "Compare" },
-  { href: "#evidence", label: "Evidence" },
-];
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Brand from "./Brand";
+import { CookieSettingsButton } from "./CookiePreferences";
+import FooterArtwork from "./FooterArtwork";
+import styles from "./Footer.module.css";
 
 export default function Footer() {
+  const home = usePathname() === "/";
+
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto max-w-shell px-6 py-12">
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
-          <div>
-            <p className="text-[17px] font-medium tracking-tight text-primary">OriginTrace</p>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-secondary">
-              Creator provenance tools by Team Orbit.
-            </p>
+    <footer className={`site-footer ${home ? styles.home : styles.compact}`} data-treatment={home ? "home" : "compact"}>
+      <div className="site-shell">
+        <div className={styles.content}>
+          <div className={styles.brand}>
+            <Brand />
+            {home && <p>Compare original work and document visible changes.</p>}
           </div>
-          <nav aria-label="Footer">
-            <ul className="flex flex-col gap-1 md:flex-row md:gap-7">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="inline-flex py-1.5 text-sm text-secondary underline-offset-4 transition-colors hover:text-primary hover:underline"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <nav className={styles.links} aria-label="Product">
+            <h2>Product</h2>
+            <Link href="/#walkthrough">How it works</Link>
+            <Link href="/workspace">Workspace</Link>
+            <Link href="/#faq">FAQ</Link>
+          </nav>
+          <nav className={styles.links} aria-label="Legal">
+            <h2>Legal</h2>
+            <Link href="/terms">Terms &amp; Conditions</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+            <CookieSettingsButton />
           </nav>
         </div>
-        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-line pt-6 md:flex-row">
-          <p className="text-sm text-secondary">© 2026 Team Orbit. All rights reserved.</p>
-          <p className="max-w-xl text-sm text-secondary/80">
-            Sample artwork is generated for this demo. Inter Tight and JetBrains Mono are used
-            under the SIL Open Font License. Registration and notices are planned features.
-          </p>
-        </div>
+      </div>
+      {home && <FooterArtwork />}
+      <div className={`site-shell ${styles.bottom}`}>
+        <p>© {new Date().getUTCFullYear()} QuantumSenpai</p>
       </div>
     </footer>
   );

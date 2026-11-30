@@ -1,0 +1,215 @@
+.bannerCard,
+.dialog {
+  color: theme('colors.primary');
+  background: theme('colors.surface');
+  border: 1px solid theme('colors.line');
+  border-radius: 6px;
+  padding: 18px 20px;
+}
+
+.banner {
+  --banner-duration: 200ms;
+  position: fixed;
+  z-index: 20;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(calc(100% - 40px), 334px);
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--banner-duration) var(--ease-out),
+    transform var(--banner-duration) var(--ease-out),
+    visibility 0s linear var(--banner-duration);
+}
+
+.banner[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.bannerCard {
+  padding: 13px 15px 12px;
+  border-radius: 10px;
+  box-shadow: 0 8px 26px rgb(0 0 0 / 28%);
+}
+
+.banner h2 {
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.banner p,
+.dialog p,
+.category dd {
+  color: theme('colors.secondary');
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.banner p,
+.dialog p {
+  margin-top: 5px;
+}
+
+.banner p {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.banner a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.actions button,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 11px;
+  font-size: 13px;
+  color: theme('colors.primary');
+  border: 1px solid theme('colors.control-line');
+  border-radius: 6px;
+  transition: border-color var(--time-feedback) ease, background-color var(--time-feedback) ease,
+    color var(--time-feedback) ease, transform var(--time-press) var(--ease-out);
+}
+
+.actions button:active,
+.close:active {
+  transform: scale(.97);
+}
+
+.banner .actions button {
+  background: theme('colors.inset');
+}
+
+.banner .actions .customize {
+  background: transparent;
+  border-color: transparent;
+  color: theme('colors.secondary');
+}
+
+.actions button:is(:hover, :focus-visible),
+.close:is(:hover, :focus-visible) {
+  border-color: var(--color-focus);
+}
+
+.banner .actions .customize:is(:hover, :focus-visible) {
+  color: theme('colors.primary');
+}
+
+.dialog {
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 32px), 480px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 18px 22px 22px;
+}
+
+.dialog[open] {
+  animation: settings-in 180ms ease-out both;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 67%);
+}
+
+@keyframes settings-in {
+  from { opacity: .3; transform: translateY(4px); }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.heading h2 {
+  font-size: 24px;
+}
+
+.close {
+  border-color: transparent;
+}
+
+.category {
+  display: grid;
+  gap: 8px;
+  border-block: 1px solid theme('colors.line');
+  padding-block: 14px;
+  margin-top: 18px;
+}
+
+.category div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner,
+  .dialog[open],
+  .actions button,
+  .close {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (min-width: 741px) {
+  :global(html):has(.banner[data-visible="true"]) {
+    scroll-padding-bottom: 155px;
+  }
+}
+
+@media (max-width: 740px) {
+  .banner {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-rows: 0fr;
+    width: min(calc(100% - 40px), 420px);
+    margin-inline: auto;
+    transition-property: opacity, transform, visibility, grid-template-rows;
+    transition-duration: var(--banner-duration), var(--banner-duration), 0s, var(--banner-duration);
+    transition-timing-function: var(--ease-out), var(--ease-out), linear, var(--ease-out);
+    transition-delay: 0s, 0s, var(--banner-duration), 0s;
+  }
+
+  .banner[data-visible="true"] {
+    grid-template-rows: 1fr;
+  }
+
+  .bannerContent {
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .bannerCard {
+    margin-block: 10px 1px;
+    box-shadow: none;
+  }
+}
